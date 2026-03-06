@@ -5,6 +5,7 @@ from src.domain.task import Task
 
 
 class TaskGenerator:
+    """Генератор случайных задач."""
     _id = 1
     TEXTS = [
         "Исправить баг с гусем, который съел дедлайн",
@@ -25,9 +26,11 @@ class TaskGenerator:
     ]
 
     def __init__(self, count: int) -> None:
+        """Инициализация с количеством задач."""
         self.count = count
 
     def get_tasks(self) -> Iterable[Task]:
+        """Генерирует указанное количество задач."""
         for _ in range(self.count):
             yield Task(TaskGenerator._id, random.choice(TaskGenerator.TEXTS))
             TaskGenerator._id += 1
