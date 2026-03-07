@@ -8,8 +8,8 @@ from src.logger.logger import get_logger
 from src.repository.task_api import TaskAPI
 from src.repository.task_file import FileSource
 from src.repository.task_generator import TaskGenerator
-from src.usecases.task_interact import TaskInteract
 from src.repository.task_storage import TaskStorage
+from src.usecases.task_interact import TaskInteract
 
 logger = get_logger(__name__)
 
@@ -84,7 +84,7 @@ def cli() -> None:
                     )
                     logger.info(f"Сгенерировано {tasks_count} задач")
                     typer.echo(f"Сгенерировано {tasks_count} задач")
-                except Exception:
+                except Exception as e:
                     logger.exception(f"Ошибка: {e}")
                     typer.echo("Ошибка генерации")
 
