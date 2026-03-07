@@ -1,19 +1,18 @@
-import json
 from pathlib import Path
 
 import pytest
 
 from src.domain.task import Task, TaskSource
 from src.repository.task_storage import TaskStorage
-from src.usecases.task_api import TaskAPI
-from src.usecases.task_file import FileSource
-from src.usecases.task_generator import TaskGenerator
+from src.repository.task_api import TaskAPI
+from src.repository.task_file import FileSource
+from src.repository.task_generator import TaskGenerator
 from src.usecases.task_interact import TaskInteract
 
 
 @pytest.fixture
 def sample_tasks() -> list[Task]:
-    """Возвращает список примеров задач."""
+    """Возвращает список примеров задач"""
     return [
         Task(id="1", payload="Исправить баг с гусем, который съел дедлайн"),
         Task(id="2", payload="Написать тесты для гусиного дозора"),
@@ -23,22 +22,22 @@ def sample_tasks() -> list[Task]:
 
 @pytest.fixture
 def tasks_file_path() -> Path:
-    """Возвращает путь к файлу с задачами."""
+    """Возвращает путь к файлу с задачами"""
     return Path("source/tasks.jsonl")
 
 
 @pytest.fixture
 def tasks_from_file(tasks_file_path: Path) -> list[Task]:
-    """Читает и возвращает задачи из файла."""
+    """Читает и возвращает задачи из файла"""
     file_source = FileSource(str(tasks_file_path))
     return list(file_source.get_tasks())
 
 
 class TestTask:
-    """Тесты для класса Task."""
+    """Тесты для класса Task"""
     
     def test_task_creation(self) -> None:
-        """Проверяет создание задачи."""
+        """Проверяет создание задачи"""
         task = Task("1", "Исправить баг с гусем, который съел дедлайн")
         assert task.id == "1"
         assert task.payload == "Исправить баг с гусем, который съел дедлайн"
@@ -47,20 +46,20 @@ class TestTask:
 
 
 class TestTaskSource:
-    """Тесты для протокола TaskSource."""
+    """Тесты для протокола TaskSource"""
     
     def test_classes_implement_protocol(self) -> None:
-        """Проверяет, что классы реализуют протокол."""
+        """Проверяет, что классы реализуют протокол"""
         assert issubclass(TaskGenerator, TaskSource)
         assert issubclass(FileSource, TaskSource)
         assert issubclass(TaskAPI, TaskSource)
 
 
 class TestTaskGenerator:
-    """Тесты для генератора задач."""
+    """Тесты для генератора задач"""
     
     def test_generator_returns_tasks(self) -> None:
-        """Проверяет генерацию задач."""
+        """Проверяет генерацию задач"""
         generator = TaskGenerator(3)
         tasks = list(generator.get_tasks())
         assert len(tasks) == 3
@@ -71,10 +70,10 @@ class TestTaskGenerator:
 
 
 class TestFileSource:
-    """Тесты для файлового источника."""
+    """Тесты для файлового источника"""
     
     def test_file_source_reads_all_tasks(self, tasks_file_path: Path) -> None:
-        """Проверяет чтение всех задач из файла."""
+        """Проверяет чтение всех задач из файла"""
         file_source = FileSource(str(tasks_file_path))
         tasks = list(file_source.get_tasks())
         
@@ -85,7 +84,7 @@ class TestFileSource:
         assert tasks[3].payload == "Починить гуся, украл ноутбук у разработчика"
 
     def test_file_source_returns_correct_task_ids(self, tasks_file_path: Path) -> None:
-        """Проверяет корректность ID задач."""
+        """Проверяет корректность ID задач"""
         file_source = FileSource(str(tasks_file_path))
         tasks = list(file_source.get_tasks())
         
@@ -94,7 +93,7 @@ class TestFileSource:
         assert actual_ids == expected_ids
 
     def test_file_source_returns_correct_payloads(self, tasks_file_path: Path) -> None:
-        """Проверяет корректность описаний задач."""
+        """Проверяет корректность описаний задач"""
         file_source = FileSource(str(tasks_file_path))
         tasks = list(file_source.get_tasks())
         
@@ -115,17 +114,17 @@ class TestFileSource:
         assert actual_payloads == expected_payloads
 
     def test_file_source_file_not_found(self) -> None:
-        """Проверяет обработку отсутствующего файла."""
+        """Проверяет обработку отсутствующего файла"""
         file_source = FileSource("несуществующий_файл.jsonl")
         with pytest.raises(FileNotFoundError):
             list(file_source.get_tasks())
 
 
 class TestTaskAPI:
-    """Тесты для API источника."""
+    """Тесты для API источника"""
     
     def test_api_returns_tasks(self) -> None:
-        """Проверяет получение задач из API."""
+        """Проверяет получение задач из API"""
         api = TaskAPI()
         tasks = list(api.get_tasks())
         assert len(tasks) == 3
@@ -134,10 +133,10 @@ class TestTaskAPI:
 
 
 class TestTaskStorage:
-    """Тесты для хранилища задач."""
+    """Тесты для хранилища задач"""
     
     def test_storage_operations(self, sample_tasks: list[Task]) -> None:
-        """Проверяет операции с хранилищем."""
+        """Проверяет операции с хранилищем"""
         storage = TaskStorage()
         assert storage.get_list_tasks() == []
         
@@ -149,10 +148,10 @@ class TestTaskStorage:
 
 
 class TestTaskInteract:
-    """Тесты для интерактора задач."""
+    """Тесты для интерактора задач"""
     
     def test_add_tasks_from_generator(self) -> None:
-        """Проверяет добавление задач из генератора."""
+        """Проверяет добавление задач из генератора"""
         task_interactor = TaskInteract()
         generator = TaskGenerator(3)
         count = task_interactor.add_tasks_from_source(generator)
@@ -160,7 +159,7 @@ class TestTaskInteract:
         assert len(task_interactor.get_all_tasks()) == 3
 
     def test_add_tasks_from_file(self, tasks_file_path: Path) -> None:
-        """Проверяет добавление задач из файла."""
+        """Проверяет добавление задач из файла"""
         task_interactor = TaskInteract()
         file_source = FileSource(str(tasks_file_path))
         count = task_interactor.add_tasks_from_source(file_source)
@@ -168,7 +167,7 @@ class TestTaskInteract:
         assert len(task_interactor.get_all_tasks()) == 10
 
     def test_add_tasks_from_api(self) -> None:
-        """Проверяет добавление задач из API."""
+        """Проверяет добавление задач из API"""
         task_interactor = TaskInteract()
         api_source = TaskAPI()
         count = task_interactor.add_tasks_from_source(api_source)
@@ -176,7 +175,7 @@ class TestTaskInteract:
         assert len(task_interactor.get_all_tasks()) == 3
 
     def test_add_tasks_multiple_sources(self, tasks_file_path: Path) -> None:
-        """Проверяет добавление задач из нескольких источников."""
+        """Проверяет добавление задач из нескольких источников"""
         task_interactor = TaskInteract()
         task_interactor.add_tasks_from_source(TaskGenerator(2))
         task_interactor.add_tasks_from_source(FileSource(str(tasks_file_path)))
@@ -184,7 +183,7 @@ class TestTaskInteract:
         assert len(task_interactor.get_all_tasks()) == 15
 
     def test_invalid_source_raises_error(self) -> None:
-        """Проверяет обработку невалидного источника."""
+        """Проверяет обработку невалидного источника"""
         class NotASource:
             pass
         task_interactor = TaskInteract()
@@ -193,10 +192,10 @@ class TestTaskInteract:
 
 
 class TestIntegration:
-    """Интеграционные тесты."""
+    """Интеграционные тесты"""
     
     def test_full_flow(self, tasks_file_path: Path) -> None:
-        """Проверяет полный цикл работы с задачами."""
+        """Проверяет полный цикл работы с задачами"""
         task_interactor = TaskInteract()
         task_interactor.add_tasks_from_source(FileSource(str(tasks_file_path)))
         task_interactor.add_tasks_from_source(TaskGenerator(2))

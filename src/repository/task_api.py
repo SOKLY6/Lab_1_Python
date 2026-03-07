@@ -4,10 +4,10 @@ from src.domain.task import Task
 
 
 class TaskAPI:
-    """Имитация API с задачами."""
-    
+    """Имитация API с задачами"""
+
     def get_tasks(self) -> Iterable[Task]:
-        """Возвращает список задач из API."""
+        """Возвращает список задач из API"""
         payload_1 = "Мяукнуть"
         payload_2 = "Гавкнуть"
         payload_3 = "Гоготнуть"
