@@ -152,7 +152,7 @@ class TestTaskInteract:
     
     def test_add_tasks_from_generator(self) -> None:
         """Проверяет добавление задач из генератора"""
-        task_interactor = TaskInteract()
+        task_interactor = TaskInteract(TaskStorage())
         generator = TaskGenerator(3)
         count = task_interactor.add_tasks_from_source(generator)
         assert count == 3
@@ -160,7 +160,7 @@ class TestTaskInteract:
 
     def test_add_tasks_from_file(self, tasks_file_path: Path) -> None:
         """Проверяет добавление задач из файла"""
-        task_interactor = TaskInteract()
+        task_interactor = TaskInteract(TaskStorage())
         file_source = FileSource(str(tasks_file_path))
         count = task_interactor.add_tasks_from_source(file_source)
         assert count == 10
@@ -168,7 +168,7 @@ class TestTaskInteract:
 
     def test_add_tasks_from_api(self) -> None:
         """Проверяет добавление задач из API"""
-        task_interactor = TaskInteract()
+        task_interactor = TaskInteract(TaskStorage())
         api_source = TaskAPI()
         count = task_interactor.add_tasks_from_source(api_source)
         assert count == 3
@@ -176,7 +176,7 @@ class TestTaskInteract:
 
     def test_add_tasks_multiple_sources(self, tasks_file_path: Path) -> None:
         """Проверяет добавление задач из нескольких источников"""
-        task_interactor = TaskInteract()
+        task_interactor = TaskInteract(TaskStorage())
         task_interactor.add_tasks_from_source(TaskGenerator(2))
         task_interactor.add_tasks_from_source(FileSource(str(tasks_file_path)))
         task_interactor.add_tasks_from_source(TaskAPI())
@@ -186,7 +186,7 @@ class TestTaskInteract:
         """Проверяет обработку невалидного источника"""
         class NotASource:
             pass
-        task_interactor = TaskInteract()
+        task_interactor = TaskInteract(TaskStorage())
         with pytest.raises(TypeError):
             task_interactor.add_tasks_from_source(NotASource())
 
@@ -196,7 +196,7 @@ class TestIntegration:
     
     def test_full_flow(self, tasks_file_path: Path) -> None:
         """Проверяет полный цикл работы с задачами"""
-        task_interactor = TaskInteract()
+        task_interactor = TaskInteract(TaskStorage())
         task_interactor.add_tasks_from_source(FileSource(str(tasks_file_path)))
         task_interactor.add_tasks_from_source(TaskGenerator(2))
         task_interactor.add_tasks_from_source(TaskAPI())
